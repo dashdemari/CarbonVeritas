@@ -1,0 +1,1357 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CarbonVeritas — Инженерно-финансовый архитектор декарбонизации</title>
+  <!-- Подключение шрифтов: Cormorant Garamond (редакционный антиквенный), Inter, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            parchment: '#F6F4EE',
+            parchmentDark: '#EBE7DC',
+            gasVapor: '#DCE4E7',
+            smokeBlue: '#25343F',
+            smokeBlueLight: '#364A59',
+            forestMoss: '#2D4A31',
+            mistySage: '#849B87',
+            agedCopper: '#B07D48',
+            agedCopperDark: '#8E6235',
+          },
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['"Inter"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Текстура бумага/пергамент в духе сказочного реализма Роберта Ингпена */
+    body {
+      background-color: #F6F4EE;
+      color: #25343F;
+      background-image: 
+        radial-gradient(at 15% 10%, rgba(132, 155, 135, 0.12) 0px, transparent 50%),
+        radial-gradient(at 85% 90%, rgba(176, 125, 72, 0.10) 0px, transparent 50%);
+    }
+
+    /* Тонкий гравированный контур для карточек и чертежных блоков */
+    .engraved-card {
+      background-color: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(37, 52, 63, 0.22);
+      box-shadow: 0 4px 20px -4px rgba(37, 52, 63, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    }
+
+    .vapor-card {
+      background-color: rgba(220, 228, 231, 0.65);
+      border: 1px solid rgba(37, 52, 63, 0.2);
+    }
+
+    /* Металлическая медная кнопка */
+    .btn-copper {
+      background: linear-gradient(135deg, #BD8A53 0%, #9E6E3B 100%);
+      color: #F6F4EE;
+      border: 1px solid #7C5329;
+      box-shadow: 0 2px 6px rgba(158, 110, 59, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+      transition: all 0.2s ease;
+    }
+    .btn-copper:hover {
+      background: linear-gradient(135deg, #C7945D 0%, #8E6235 100%);
+      transform: translateY(-1px);
+    }
+
+    /* Анимация медленного подъема дымчатого пара в логотипе */
+    @keyframes floatVapor {
+      0%, 100% { transform: translateY(0px) scale(1); opacity: 0.65; }
+      50% { transform: translateY(-4px) scale(1.03); opacity: 0.9; }
+    }
+    .vapor-plume {
+      animation: floatVapor 5s ease-in-out infinite;
+    }
+    .vapor-plume-delay {
+      animation: floatVapor 6.5s ease-in-out 1.5s infinite;
+    }
+
+    /* Кастомные ползунки симулятора в медном цвете */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      background: #DCE4E7;
+      border-radius: 999px;
+      border: 1px solid rgba(37, 52, 63, 0.2);
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #C5915A, #8E6235);
+      border: 2px solid #F6F4EE;
+      box-shadow: 0 1px 4px rgba(37, 52, 63, 0.4);
+      cursor: pointer;
+    }
+
+    /* Стили для печати аудиторского отчета */
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; }
+      .engraved-card { box-shadow: none !important; border: 1px solid #ccc !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-agedCopper/20">
+
+  <!-- Фоновый SVG-паттерн зернистости бумаги и тонкой миллиметровки -->
+  <svg class="fixed inset-0 w-full h-full pointer-events-none opacity-[0.035] z-0" xmlns="http://www.w3.org/2000/svg">
+    <filter id="paperGrain">
+      <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="3" stitchTiles="stitch" />
+      <feColorMatrix type="saturate" values="0" />
+    </filter>
+    <rect width="100%" height="100%" filter="url(#paperGrain)" />
+  </svg>
+
+  <!-- Всплывающее системное уведомление (вместо alert) -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ШАПКА САЙТА (HEADER) -->
+  <header class="relative z-10 border-b border-smokeBlue/20 bg-parchment/90 backdrop-blur-md no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        
+        <!-- Логотип: Вековой дуб + Медные шестеренки и трубы + Дымчатый пар -->
+        <div class="flex items-center gap-4">
+          <div class="w-16 h-16 rounded-2xl bg-gradient-to-b from-gasVapor/70 to-parchmentDark border border-smokeBlue/25 flex items-center justify-center shadow-inner shrink-0">
+            <svg viewBox="0 0 100 100" class="w-14 h-14 overflow-visible" xmlns="http://www.w3.org/2000/svg">
+              <!-- Дымчато-голубые шлейфы пара -->
+              <path class="vapor-plume" d="M26 52 C20 40, 28 28, 22 16" fill="none" stroke="#849B87" stroke-width="2.2" stroke-linecap="round" opacity="0.65"/>
+              <path class="vapor-plume-delay" d="M76 48 C82 36, 74 24, 80 14" fill="none" stroke="#6B8799" stroke-width="2.2" stroke-linecap="round" opacity="0.7"/>
+              
+              <!-- Крона векового дуба -->
+              <path d="M24 44 C14 42, 12 28, 24 24 C26 12, 44 8, 52 15 C62 8, 80 13, 80 25 C90 29, 88 44, 76 46 Z" fill="#2D4A31" stroke="#25343F" stroke-width="1.8"/>
+              <path d="M29 38 C22 36, 22 27, 30 25 M42 20 C48 15, 58 16, 62 22 M70 39 C78 37, 78 29, 71 27" fill="none" stroke="#849B87" stroke-width="1.4" stroke-linecap="round"/>
+              <!-- Золотые углеродные искорки в кроне -->
+              <circle cx="36" cy="24" r="1.6" fill="#E8C27A"/>
+              <circle cx="53" cy="19" r="1.8" fill="#E8C27A"/>
+              <circle cx="67" cy="28" r="1.5" fill="#E8C27A"/>
+              <circle cx="45" cy="31" r="1.3" fill="#E8C27A"/>
+
+              <!-- Могучий ствол и корни -->
+              <path d="M44 44 L43 74 C36 81, 25 84, 18 86 M56 44 L57 74 C64 81, 75 84, 82 86 M48 74 L46 88 M52 74 L55 88" fill="none" stroke="#4A3B2C" stroke-width="4.5" stroke-linecap="round"/>
+              <path d="M46 44 L46 75 M54 44 L54 75" stroke="#25343F" stroke-width="1.4"/>
+
+              <!-- Медные трубы и вентили, вросшие в корни -->
+              <path d="M26 74 L26 54 L34 54" fill="none" stroke="#B07D48" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+              <rect x="23" y="51" width="6" height="2.5" rx="1" fill="#25343F"/>
+              <path d="M74 74 L74 50 L64 50" fill="none" stroke="#B07D48" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+              <rect x="71" y="47" width="6" height="2.5" rx="1" fill="#25343F"/>
+
+              <!-- Латунная шестеренка в сердцевине ствола -->
+              <circle cx="50" cy="60" r="8" fill="#B07D48" stroke="#25343F" stroke-width="1.6"/>
+              <circle cx="50" cy="60" r="3.2" fill="#F6F4EE" stroke="#25343F" stroke-width="1.4"/>
+              <path d="M50 49 L50 52 M50 68 L50 71 M39 60 L42 60 M58 60 L61 60 M42.5 52.5 L44.5 54.5 M55.5 65.5 L57.5 67.5 M57.5 52.5 L55.5 54.5 M44.5 65.5 L42.5 67.5" stroke="#25343F" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2.5 flex-wrap">
+              <h1 class="font-serif text-2xl sm:text-3xl font-bold tracking-tight text-smokeBlue">CarbonVeritas</h1>
+              <span class="px-2.5 py-0.5 text-[11px] font-mono uppercase tracking-wider rounded-full bg-forestMoss/15 text-forestMoss border border-forestMoss/30">
+                Приказ МПР № 371 • ФЗ-296
+              </span>
+            </div>
+            <p class="text-xs sm:text-sm text-smokeBlue/75 mt-0.5">
+              Инженерно-финансовый архитектор декарбонизации и верификации климатических проектов
+            </p>
+          </div>
+        </div>
+
+        <!-- Быстрая сводка в шапке (Живой индикатор выбросов и статуса ФЗ-296) -->
+        <div class="flex flex-wrap items-center gap-3">
+          <div class="px-3.5 py-2 rounded-xl vapor-card flex items-center gap-3">
+            <div>
+              <div class="text-[11px] uppercase tracking-wider text-smokeBlue/65 font-medium">След предприятия</div>
+              <div class="font-mono text-base font-semibold text-smokeBlue" id="header-total-emissions">0 т CO₂-экв.</div>
+            </div>
+            <div class="h-7 w-[1px] bg-smokeBlue/20"></div>
+            <div id="header-fz296-badge">
+              <!-- Заполняется JS -->
+            </div>
+          </div>
+
+          <button onclick="openFormulaDrawer()" class="px-3.5 py-2.5 rounded-xl bg-smokeBlue text-parchment text-xs sm:text-sm font-medium hover:bg-smokeBlueLight transition flex items-center gap-2 shadow-sm">
+            <svg class="w-4 h-4 text-agedCopper" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+            <span>Методика и Audit Trail</span>
+          </button>
+        </div>
+
+      </div>
+
+      <!-- НАВИГАЦИЯ ПО 4 ЭТАПАМ PIPELINE -->
+      <nav class="mt-5 flex overflow-x-auto gap-2 pb-1" aria-label="Этапы расчета">
+        <button onclick="switchTab('tab-profile')" id="btn-tab-profile" class="tab-btn active-tab px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap flex items-center gap-2 transition">
+          <span class="w-5 h-5 rounded-full bg-agedCopper text-parchment font-mono text-xs flex items-center justify-center font-bold">1</span>
+          <span>Профиль предприятия</span>
+        </button>
+        <button onclick="switchTab('tab-datagrid')" id="btn-tab-datagrid" class="tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap flex items-center gap-2 transition">
+          <span class="w-5 h-5 rounded-full bg-smokeBlue/15 text-smokeBlue font-mono text-xs flex items-center justify-center font-bold">2</span>
+          <span>Матрица данных (Scope 1 & 2)</span>
+        </button>
+        <button onclick="switchTab('tab-simulator')" id="btn-tab-simulator" class="tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap flex items-center gap-2 transition">
+          <span class="w-5 h-5 rounded-full bg-smokeBlue/15 text-smokeBlue font-mono text-xs flex items-center justify-center font-bold">3</span>
+          <span>Дашборд и Симулятор УЕ</span>
+        </button>
+        <button onclick="switchTab('tab-report')" id="btn-tab-report" class="tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap flex items-center gap-2 transition">
+          <span class="w-5 h-5 rounded-full bg-smokeBlue/15 text-smokeBlue font-mono text-xs flex items-center justify-center font-bold">4</span>
+          <span>Отчетность ФЗ-296 и Экспорт</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ОСНОВНОЙ КОНТЕНТ -->
+  <main class="relative z-10 flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- ===================================================================== -->
+    <!-- ВКЛАДКА 1: ПРОФИЛЬ ПРЕДПРИЯТИЯ (ONBOARDING & PRESETS)                 -->
+    <!-- ===================================================================== -->
+    <section id="tab-profile" class="tab-content space-y-6">
+      <div class="engraved-card rounded-2xl p-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-smokeBlue/15 pb-5">
+          <div>
+            <span class="text-xs font-mono uppercase tracking-wider text-agedCopper font-semibold">Этап 1 • Контур организации</span>
+            <h2 class="font-serif text-2xl sm:text-3xl font-bold text-smokeBlue mt-1">Паспорт производственного актива</h2>
+            <p class="text-sm text-smokeBlue/75 mt-1">Выберите отраслевой пресет для быстрой демонстрации или введите параметры вашего предприятия.</p>
+          </div>
+          <!-- Кнопки загрузки отраслевых пресетов -->
+          <div class="flex flex-wrap gap-2">
+            <button onclick="loadPreset('steel')" class="px-3 py-2 rounded-xl text-xs font-medium bg-smokeBlue/10 hover:bg-smokeBlue/20 text-smokeBlue border border-smokeBlue/20 transition">
+              🏭 ПАО «УралСталь»
+            </button>
+            <button onclick="loadPreset('coal')" class="px-3 py-2 rounded-xl text-xs font-medium bg-smokeBlue/10 hover:bg-smokeBlue/20 text-smokeBlue border border-smokeBlue/20 transition">
+              ⛏️ АО «КузбассУголь-Шахта»
+            </button>
+            <button onclick="loadPreset('cement')" class="px-3 py-2 rounded-xl text-xs font-medium bg-smokeBlue/10 hover:bg-smokeBlue/20 text-smokeBlue border border-smokeBlue/20 transition">
+              🏗️ ООО «ЦентрЦемент»
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 mt-6">
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-smokeBlue/80 mb-1.5">Наименование организации</label>
+            <input type="text" id="org-name" oninput="syncOrgState()" class="w-full px-3.5 py-2.5 rounded-xl bg-parchment border border-smokeBlue/25 text-sm font-medium focus:outline-none focus:border-agedCopper" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-smokeBlue/80 mb-1.5">ИНН / КПП организации</label>
+            <input type="text" id="org-inn" oninput="syncOrgState()" class="w-full px-3.5 py-2.5 rounded-xl bg-parchment border border-smokeBlue/25 font-mono text-sm focus:outline-none focus:border-agedCopper" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-smokeBlue/80 mb-1.5">Категория объекта НВОС</label>
+            <select id="org-category" onchange="syncOrgState()" class="w-full px-3.5 py-2.5 rounded-xl bg-parchment border border-smokeBlue/25 text-sm font-medium focus:outline-none focus:border-agedCopper">
+              <option value="I категория (значительное воздействие)">I категория (значительное воздействие)</option>
+              <option value="II категория (умеренное воздействие)">II категория (умеренное воздействие)</option>
+              <option value="III категория (незначительное воздействие)">III категория (незначительное воздействие)</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-smokeBlue/80 mb-1.5">Объединенная энергосистема (ОЭС) РФ</label>
+            <select id="org-oes" onchange="syncOrgState()" class="w-full px-3.5 py-2.5 rounded-xl bg-parchment border border-smokeBlue/25 text-sm font-medium focus:outline-none focus:border-agedCopper">
+              <option value="0.485" data-name="ОЭС Урала">ОЭС Урала (EF = 0.485 т CO₂/МВт·ч)</option>
+              <option value="0.342" data-name="ОЭС Центра">ОЭС Центра (EF = 0.342 т CO₂/МВт·ч)</option>
+              <option value="0.295" data-name="ОЭС Сибири">ОЭС Сибири (EF = 0.295 т CO₂/МВт·ч)</option>
+              <option value="0.380" data-name="ОЭС Юга">ОЭС Юга (EF = 0.380 т CO₂/МВт·ч)</option>
+              <option value="0.275" data-name="ОЭС Северо-Запада">ОЭС Северо-Запада (EF = 0.275 т CO₂/МВт·ч)</option>
+              <option value="0.410" data-name="ОЭС Средней Волги">ОЭС Средней Волги (EF = 0.410 т CO₂/МВт·ч)</option>
+            </select>
+            <p class="text-[11px] text-smokeBlue/65 mt-1">Определяет региональный коэффициент выбросов для Scope 2</p>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-smokeBlue/80 mb-1.5">Годовой объем выпуска продукции</label>
+            <div class="flex gap-2">
+              <input type="number" id="org-prod-vol" oninput="syncOrgState()" class="w-2/3 px-3.5 py-2.5 rounded-xl bg-parchment border border-smokeBlue/25 font-mono text-sm focus:outline-none focus:border-agedCopper" />
+              <input type="text" id="org-prod-unit" oninput="syncOrgState()" class="w-1/3 px-3 py-2.5 rounded-xl bg-parchment border border-smokeBlue/25 text-sm text-center focus:outline-none focus:border-agedCopper" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-smokeBlue/80 mb-1.5">Отчетный период и Контур</label>
+            <input type="text" id="org-period" value="2026 год (Операционные границы)" readonly class="w-full px-3.5 py-2.5 rounded-xl bg-gasVapor/50 border border-smokeBlue/20 text-sm text-smokeBlue/80" />
+          </div>
+        </div>
+
+        <!-- Статус регулирования ФЗ-296 -->
+        <div id="fz296-status-banner" class="mt-6 p-4 rounded-2xl border flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <!-- Динамически заполняется JS -->
+        </div>
+
+        <div class="mt-6 flex justify-end">
+          <button onclick="switchTab('tab-datagrid')" class="btn-copper px-5 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-2">
+            <span>Перейти к матрице первичных данных</span>
+            <span>→</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- ВКЛАДКА 2: МАТРИЦА ПЕРВИЧНЫХ ДАННЫХ (SCOPE 1 & SCOPE 2 DATA GRID)     -->
+    <!-- ===================================================================== -->
+    <section id="tab-datagrid" class="tab-content hidden space-y-6">
+      <div class="engraved-card rounded-2xl p-6">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-smokeBlue/15 pb-5">
+          <div>
+            <span class="text-xs font-mono uppercase tracking-wider text-agedCopper font-semibold">Этап 2 • Инвентаризация источников</span>
+            <h2 class="font-serif text-2xl sm:text-3xl font-bold text-smokeBlue mt-1">Матрица топливно-энергетического и материального баланса</h2>
+            <p class="text-sm text-smokeBlue/75 mt-1">Редактируйте объемы потребления или добавляйте новые цеха. Расчет ведется мгновенно по коэффициентам Приказа Минприроды № 371.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="addEmissionRow()" class="btn-copper px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-1.5">
+              <span>+ Добавить источник выбросов</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Таблица источников -->
+        <div class="mt-5 overflow-x-auto">
+          <table class="w-full text-left border-collapse min-w-[920px]">
+            <thead>
+              <tr class="border-b-2 border-smokeBlue/20 text-[11px] font-mono uppercase tracking-wider text-smokeBlue/75 bg-gasVapor/40">
+                <th class="py-3 px-3 rounded-tl-xl">Охват</th>
+                <th class="py-3 px-3">Цех / Источник выбросов</th>
+                <th class="py-3 px-3">Вид топлива / ресурса (Приказ № 371)</th>
+                <th class="py-3 px-3 text-right">Расход за год</th>
+                <th class="py-3 px-2">Ед. изм.</th>
+                <th class="py-3 px-3">Первичный акт / Sanity Check</th>
+                <th class="py-3 px-3 text-right">Выбросы (т CO₂-экв.)</th>
+                <th class="py-3 px-3 text-center rounded-tr-xl">Аудит</th>
+              </tr>
+            </thead>
+            <tbody id="emission-table-body" class="divide-y divide-smokeBlue/15 text-sm">
+              <!-- Строки рендерятся через JS -->
+            </tbody>
+            <tfoot>
+              <tr class="bg-smokeBlue text-parchment font-mono text-sm">
+                <td colspan="6" class="py-3.5 px-4 font-semibold rounded-bl-xl">ИТОГО СОВОКУПНЫЕ ВЫБРОСЫ ПАРНИКОВЫХ ГАЗОВ (SCOPE 1 + SCOPE 2):</td>
+                <td class="py-3.5 px-3 text-right font-bold text-base text-[#E8C27A]" id="table-total-co2">0.00</td>
+                <td class="py-3.5 px-3 rounded-br-xl"></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <!-- Сводка по охватам под таблицей -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-6">
+          <div class="p-4 rounded-xl vapor-card">
+            <div class="text-xs font-mono uppercase text-smokeBlue/70">Scope 1 • Прямые выбросы</div>
+            <div class="font-mono text-xl font-bold text-smokeBlue mt-1" id="summary-scope1">0 т CO₂-экв.</div>
+            <div class="text-xs text-smokeBlue/70 mt-1">Сжигание топлива и промышленные процессы</div>
+          </div>
+          <div class="p-4 rounded-xl vapor-card">
+            <div class="text-xs font-mono uppercase text-smokeBlue/70">Scope 2 • Энергетические</div>
+            <div class="font-mono text-xl font-bold text-forestMoss mt-1" id="summary-scope2">0 т CO₂-экв.</div>
+            <div class="text-xs text-smokeBlue/70 mt-1">Закупленная электро- и теплоэнергия (за вычетом ВИЭ)</div>
+          </div>
+          <div class="p-4 rounded-xl bg-forestMoss/10 border border-forestMoss/25 flex items-center justify-between">
+            <div>
+              <div class="text-xs font-mono uppercase text-forestMoss font-semibold">Готово к моделированию</div>
+              <div class="text-xs text-smokeBlue/80 mt-1">Рассчитайте монетизацию УЕ на следующем шаге</div>
+            </div>
+            <button onclick="switchTab('tab-simulator')" class="btn-copper px-4 py-2 rounded-xl text-xs font-semibold shrink-0">
+              Симулятор →
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- ВКЛАДКА 3: ДАШБОРД И СИМУЛЯТОР КЛИМАТИЧЕСКИХ ПРОЕКТОВ («ЧТО ЕСЛИ?»)  -->
+    <!-- ===================================================================== -->
+    <section id="tab-simulator" class="tab-content hidden space-y-6">
+      
+      <!-- Верхние KPI карточки -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <div class="engraved-card rounded-2xl p-5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-mono uppercase tracking-wider text-smokeBlue/70">Базовый углеродный след</span>
+            <span class="px-2 py-0.5 text-[11px] font-mono rounded bg-smokeBlue/10 text-smokeBlue">Scope 1 + 2</span>
+          </div>
+          <div class="font-mono text-2xl sm:text-3xl font-bold text-smokeBlue mt-2" id="kpi-base-footprint">0 т</div>
+          <div class="text-xs text-smokeBlue/75 mt-1.5">
+            После декарбонизации: <span class="font-mono font-semibold text-forestMoss" id="kpi-new-footprint">0 т CO₂-экв.</span>
+          </div>
+        </div>
+
+        <div class="engraved-card rounded-2xl p-5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-mono uppercase tracking-wider text-smokeBlue/70">Удельная углеродоемкость</span>
+            <span class="px-2 py-0.5 text-[11px] font-mono rounded bg-forestMoss/15 text-forestMoss">Бенчмарк</span>
+          </div>
+          <div class="font-mono text-2xl sm:text-3xl font-bold text-smokeBlue mt-2" id="kpi-intensity">0.00</div>
+          <div class="text-xs text-smokeBlue/75 mt-1.5" id="kpi-intensity-unit">т CO₂-экв. на ед. продукции</div>
+        </div>
+
+        <div class="engraved-card rounded-2xl p-5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-mono uppercase tracking-wider text-smokeBlue/70">Регуляторный риск (квоты/CBAM)</span>
+            <span class="px-2 py-0.5 text-[11px] font-mono rounded bg-agedCopper/20 text-agedCopperDark">1 000 ₽/т</span>
+          </div>
+          <div class="font-mono text-2xl sm:text-3xl font-bold text-agedCopperDark mt-2" id="kpi-risk-cost">0 млн ₽</div>
+          <div class="text-xs text-smokeBlue/75 mt-1.5">Потенциальная нагрузка без климатического проекта</div>
+        </div>
+      </div>
+
+      <!-- Основной блок: Слева Симулятор (ползунки), Справа Финансовый результат и Графики -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- Панель управления климатическим проектом (7 колонок) -->
+        <div class="lg:col-span-7 engraved-card rounded-2xl p-6 space-y-5">
+          <div class="border-b border-smokeBlue/15 pb-4">
+            <span class="text-xs font-mono uppercase tracking-wider text-agedCopper font-semibold">Интерактивный конструктор «Что если?»</span>
+            <h3 class="font-serif text-2xl font-bold text-smokeBlue mt-0.5">Симулятор выпуска углеродных единиц (УЕ)</h3>
+            <p class="text-xs sm:text-sm text-smokeBlue/75 mt-1">Смоделируйте инженерные мероприятия по декарбонизации и оцените выручку от продажи УЕ на Национальной товарной бирже.</p>
+          </div>
+
+          <!-- Ползунок 1: Утилизация метана (мультипликатор GWP = 28) -->
+          <div class="p-4 rounded-xl vapor-card space-y-2">
+            <div class="flex justify-between items-center gap-2">
+              <label class="text-sm font-semibold text-smokeBlue">1. Утилизация шахтного / попутного метана (CH₄)</label>
+              <span class="font-mono text-sm font-bold text-forestMoss" id="val-methane">0 тыс. м³/год</span>
+            </div>
+            <input type="range" id="slider-methane" min="0" max="15000" step="250" value="4000" oninput="recalculateAll()" class="w-full" />
+            <div class="flex justify-between text-[11px] text-smokeBlue/70">
+              <span>Эффект GWP=28 (сжигание в ГПЭС вместо сброса в атмосферу)</span>
+              <span class="font-mono text-forestMoss font-semibold" id="eff-methane">+0 УЕ</span>
+            </div>
+          </div>
+
+          <!-- Ползунок 2: Замещение угля/мазута или энергоэффективность Scope 1 -->
+          <div class="p-4 rounded-xl vapor-card space-y-2">
+            <div class="flex justify-between items-center gap-2">
+              <label class="text-sm font-semibold text-smokeBlue">2. Модернизация печей и котлов (снижение Scope 1)</label>
+              <span class="font-mono text-sm font-bold text-forestMoss" id="val-efficiency">0 %</span>
+            </div>
+            <input type="range" id="slider-efficiency" min="0" max="35" step="1" value="12" oninput="recalculateAll()" class="w-full" />
+            <div class="flex justify-between text-[11px] text-smokeBlue/70">
+              <span>Рекуперация сбросного тепла и оптимизация горелочных устройств</span>
+              <span class="font-mono text-forestMoss font-semibold" id="eff-efficiency">+0 УЕ</span>
+            </div>
+          </div>
+
+          <!-- Ползунок 3: Зеленые сертификаты ВИЭ / АЭС (Scope 2) -->
+          <div class="p-4 rounded-xl vapor-card space-y-2">
+            <div class="flex justify-between items-center gap-2">
+              <label class="text-sm font-semibold text-smokeBlue">3. Покупка «зеленых» сертификатов генерации (Scope 2)</label>
+              <span class="font-mono text-sm font-bold text-forestMoss" id="val-green-cert">0 % от э/э</span>
+            </div>
+            <input type="range" id="slider-green-cert" min="0" max="100" step="5" value="30" oninput="recalculateAll()" class="w-full" />
+            <div class="flex justify-between text-[11px] text-smokeBlue/70">
+              <span>Обнуление углеродного следа закупленной электроэнергии</span>
+              <span class="font-mono text-forestMoss font-semibold" id="eff-green-cert">-0 т CO₂-экв.</span>
+            </div>
+          </div>
+
+          <!-- Ползунок 4: Биржевая цена 1 УЕ -->
+          <div class="p-4 rounded-xl bg-agedCopper/10 border border-agedCopper/30 space-y-2">
+            <div class="flex justify-between items-center gap-2">
+              <label class="text-sm font-semibold text-smokeBlue">4. Прогнозная цена 1 УЕ на Национальной товарной бирже</label>
+              <span class="font-mono text-sm font-bold text-agedCopperDark" id="val-ue-price">1 150 ₽ / УЕ</span>
+            </div>
+            <input type="range" id="slider-ue-price" min="700" max="1800" step="50" value="1150" oninput="recalculateAll()" class="w-full" />
+            <div class="flex justify-between text-[11px] text-smokeBlue/70">
+              <span>700 ₽ (лесные проекты) — 1 500+ ₽ (технологические проекты)</span>
+              <span>1 УЕ = 1 т CO₂-экв.</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Финансовая сводка и Визуализация (5 колонок) -->
+        <div class="lg:col-span-5 space-y-6">
+          
+          <!-- Карточка монетизации и экономики CarbonVeritas -->
+          <div class="engraved-card rounded-2xl p-6 bg-gradient-to-br from-smokeBlue to-[#1B2730] text-parchment">
+            <span class="text-xs font-mono uppercase tracking-wider text-[#E8C27A]">Экономика климатического проекта</span>
+            <h3 class="font-serif text-2xl font-bold mt-1">Потенциал выпуска и монетизации УЕ</h3>
+            
+            <div class="mt-4 p-4 rounded-xl bg-white/10 border border-white/15">
+              <div class="text-xs text-gasVapor/80">Годовой выпуск верифицированных УЕ:</div>
+              <div class="font-mono text-3xl font-bold text-[#E8C27A] mt-1" id="sim-total-ue">0 УЕ/год</div>
+              <div class="text-xs text-gasVapor/80 mt-2">Валовая выручка от продажи УЕ (в год):</div>
+              <div class="font-mono text-2xl font-bold text-white mt-0.5" id="sim-gross-revenue">0.00 млн ₽</div>
+            </div>
+
+            <div class="mt-4 space-y-2.5 text-xs sm:text-sm border-t border-white/15 pt-4">
+              <div class="flex justify-between">
+                <span class="text-gasVapor/80">Чистая выручка предприятия (85%):</span>
+                <span class="font-mono font-bold text-emerald-300" id="sim-client-net">0.00 млн ₽/год</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-gasVapor/80">Вознаграждение CarbonVeritas (Success Fee 15%):</span>
+                <span class="font-mono font-semibold text-[#E8C27A]" id="sim-success-fee">0.00 млн ₽/год</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-gasVapor/80">Фикс за упаковку PDD и валидацию ОВВ:</span>
+                <span class="font-mono text-gasVapor">4.50 млн ₽ (разово)</span>
+              </div>
+            </div>
+
+            <button onclick="showToast('Запрос на экспресс-ТЭО сформирован! Перейдите во вкладку 4 для выгрузки отчета.', 'success')" class="w-full mt-5 btn-copper py-3 rounded-xl text-sm font-semibold">
+              Зафиксировать сценарий в ТЭО проекта
+            </button>
+          </div>
+
+          <!-- Визуальный график структуры выбросов (SVG) -->
+          <div class="engraved-card rounded-2xl p-6">
+            <h4 class="font-serif text-xl font-bold text-smokeBlue">Структура углеродного следа</h4>
+            <p class="text-xs text-smokeBlue/70 mb-4">Соотношение прямых (Scope 1) и энергетических (Scope 2) выбросов</p>
+            <div id="svg-chart-container" class="w-full">
+              <!-- SVG диаграмма генерируется через JS -->
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- ВКЛАДКА 4: ОТЧЕТНОСТЬ ФЗ-296 И АУДИТОРСКИЙ ПАКЕТ (1-CLICK EXPORT)     -->
+    <!-- ===================================================================== -->
+    <section id="tab-report" class="tab-content hidden space-y-6">
+      <div class="engraved-card rounded-2xl p-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-smokeBlue/15 pb-5">
+          <div>
+            <span class="text-xs font-mono uppercase tracking-wider text-agedCopper font-semibold">Этап 4 • Регуляторный комплаенс</span>
+            <h2 class="font-serif text-2xl sm:text-3xl font-bold text-smokeBlue mt-1">Отчет о выбросах парниковых газов (форма ФЗ-296)</h2>
+            <p class="text-sm text-smokeBlue/75 mt-1">Сформировано автоматически по методикам Приказа Минприроды России № 371 с привязкой к первичным документам.</p>
+          </div>
+          <div class="flex flex-wrap gap-3 no-print">
+            <button onclick="exportCSV()" class="btn-copper px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+              <span>Скачать CSV для Excel (ФЗ-296)</span>
+            </button>
+            <button onclick="window.print()" class="px-4 py-2.5 rounded-xl bg-smokeBlue text-parchment text-xs sm:text-sm font-medium hover:bg-smokeBlueLight transition flex items-center gap-2">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+              <span>Печать / PDF-пакет аудитора</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Реквизитный блок печатной формы -->
+        <div class="mt-5 p-4 rounded-xl vapor-card grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
+          <div>
+            <span class="text-smokeBlue/65 block">Регулируемая организация:</span>
+            <strong class="text-smokeBlue text-sm" id="rep-org-name">—</strong>
+          </div>
+          <div>
+            <span class="text-smokeBlue/65 block">ИНН / Категория НВОС:</span>
+            <strong class="text-smokeBlue font-mono" id="rep-org-inn">—</strong>
+          </div>
+          <div>
+            <span class="text-smokeBlue/65 block">Энергосистема (Scope 2):</span>
+            <strong class="text-smokeBlue" id="rep-org-oes">—</strong>
+          </div>
+          <div>
+            <span class="text-smokeBlue/65 block">Константы ПГП (GWP):</span>
+            <strong class="text-smokeBlue font-mono">CO₂=1 | CH₄=28 | N₂O=265</strong>
+          </div>
+        </div>
+
+        <!-- Итоговая таблица по газам (CO2, CH4, N2O, CO2-экв) -->
+        <div class="mt-6 overflow-x-auto">
+          <table class="w-full text-left border-collapse min-w-[800px] text-xs sm:text-sm">
+            <thead>
+              <tr class="border-b-2 border-smokeBlue/25 bg-gasVapor/50 font-mono text-[11px] uppercase text-smokeBlue">
+                <th class="py-3 px-3">Категория / Источник</th>
+                <th class="py-3 px-3">Охват</th>
+                <th class="py-3 px-3 text-right">Масса CO₂ (т)</th>
+                <th class="py-3 px-3 text-right">Масса CH₄ (т)</th>
+                <th class="py-3 px-3 text-right">Масса N₂O (т)</th>
+                <th class="py-3 px-3 text-right font-bold">Всего (т CO₂-экв.)</th>
+              </tr>
+            </thead>
+            <tbody id="report-table-body" class="divide-y divide-smokeBlue/15 font-mono">
+              <!-- Генерируется JS -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Подпись верификатора -->
+        <div class="mt-6 pt-4 border-t border-smokeBlue/15 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 text-xs text-smokeBlue/70">
+          <div>
+            Цифровой слепок расчета сформирован системой <strong>CarbonVeritas Core v1.0</strong>. Все коэффициенты соответствуют Приказу Минприроды России № 371.
+          </div>
+          <div class="font-mono">
+            Хэш аудиторского следа: <span class="text-smokeBlue font-semibold" id="audit-hash">CV-2026-8F9A2C</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- МОДАЛЬНОЕ ОКНО: ФОРМУЛЫ И АУДИТОРСКИЙ СЛЕД (AUDIT TRAIL) -->
+  <div id="formula-modal" class="fixed inset-0 z-50 hidden bg-smokeBlue/60 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+    <div class="bg-parchment border border-smokeBlue/30 rounded-2xl max-w-3xl w-full max-h-[88vh] overflow-y-auto p-6 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-smokeBlue/15 pb-4">
+        <div>
+          <span class="text-xs font-mono uppercase text-agedCopper font-semibold">Прозрачность расчетов (Audit Trail)</span>
+          <h3 class="font-serif text-2xl font-bold text-smokeBlue" id="modal-title">Математическое ядро Приказа Минприроды № 371</h3>
+        </div>
+        <button onclick="closeFormulaDrawer()" class="p-2 rounded-xl hover:bg-smokeBlue/10 text-smokeBlue">✕</button>
+      </div>
+      <div id="modal-body" class="mt-4 space-y-4 text-sm text-smokeBlue/90">
+        <!-- Контент подставляется JS (либо общий справочник, либо детальный разбор конкретной строки) -->
+      </div>
+      <div class="mt-6 pt-4 border-t border-smokeBlue/15 flex justify-end">
+        <button onclick="closeFormulaDrawer()" class="btn-copper px-5 py-2 rounded-xl text-sm font-semibold">Закрыть</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ПОДВАЛ (FOOTER) -->
+  <footer class="relative z-10 border-t border-smokeBlue/15 bg-parchmentDark/60 py-4 mt-10 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-2 text-xs text-smokeBlue/70">
+      <div>© 2026 <strong>CarbonVeritas («КарбонТех»)</strong> — Углеродный менеджмент, декарбонизация и верификация климатических проектов в РФ.</div>
+      <div class="font-mono">Стандарты: ФЗ-296 • Приказ МПР № 371 • ГОСТ Р ИСО 14064</div>
+    </div>
+  </footer>
+
+  <!-- ======================================================================= -->
+  <!-- JAVASCRIPT: РАСЧЕТНОЕ ЯДРО, СПРАВОЧНИКИ РФ И ИНТЕРАКТИВНАЯ ЛОГИКА       -->
+  <!-- ======================================================================= -->
+  <script>
+    // 1. СПРАВОЧНИК КОЭФФИЦИЕНТОВ ПО ПРИКАЗУ МИНПРИРОДЫ РФ № 371 И IPCC
+    const GWP = { CO2: 1, CH4: 28, N2O: 265 };
+
+    const RESOURCE_CATALOG = {
+      natural_gas: {
+        name: 'Природный газ (стационарное сжигание)',
+        scope: 'Scope 1',
+        unit: 'тыс. м³',
+        ncv: 0.0338,       // ТДж / тыс. м³ (Приказ МПР № 371)
+        ef_co2: 56.1,      // т CO2 / ТДж
+        ef_ch4: 1.0,       // кг CH4 / ТДж
+        ef_n2o: 0.1,       // кг N2O / ТДж
+        of: 0.995,         // Коэффициент окисления
+        anomalyThreshold: 500000
+      },
+      coal: {
+        name: 'Уголь каменный энергетический',
+        scope: 'Scope 1',
+        unit: 'т',
+        ncv: 0.0209,       // ТДж / т
+        ef_co2: 94.6,      // т CO2 / ТДж
+        ef_ch4: 1.0,       // кг CH4 / ТДж
+        ef_n2o: 1.5,       // кг N2O / ТДж
+        of: 0.98,
+        anomalyThreshold: 300000
+      },
+      fuel_oil: {
+        name: 'Мазут топочный (М-100)',
+        scope: 'Scope 1',
+        unit: 'т',
+        ncv: 0.0404,       // ТДж / т
+        ef_co2: 77.4,      // т CO2 / ТДж
+        ef_ch4: 3.0,       // кг CH4 / ТДж
+        ef_n2o: 0.6,       // кг N2O / ТДж
+        of: 0.99,
+        anomalyThreshold: 100000
+      },
+      diesel: {
+        name: 'Дизельное топливо (карьерный и грузовой транспорт)',
+        scope: 'Scope 1',
+        unit: 'т',
+        ncv: 0.0430,       // ТДж / т
+        ef_co2: 74.1,      // т CO2 / ТДж
+        ef_ch4: 3.9,       // кг CH4 / ТДж
+        ef_n2o: 3.9,       // кг N2O / ТДж
+        of: 0.99,
+        anomalyThreshold: 50000
+      },
+      limestone: {
+        name: 'Обжиг известняка (карбонатное сырье CaCO₃)',
+        scope: 'Scope 1 (Процессы)',
+        unit: 'т',
+        isProcess: true,
+        stoich_co2: 0.44,  // Стехиометрический выход CO2 (44/100 = 0.44 т CO2 / т CaCO3)
+        anomalyThreshold: 1000000
+      },
+      electricity: {
+        name: 'Электроэнергия из внешней сети (за вычетом ВИЭ)',
+        scope: 'Scope 2',
+        unit: 'МВт·ч',
+        isElectricity: true,
+        anomalyThreshold: 1500000
+      },
+      green_cert: {
+        name: 'Зеленые сертификаты генерации (ВИЭ / АЭС — вычет)',
+        scope: 'Scope 2 (Вычет)',
+        unit: 'МВт·ч',
+        isGreenCert: true,
+        anomalyThreshold: 1500000
+      },
+      heat: {
+        name: 'Тепловая энергия (закупленная от сторонних ТЭЦ)',
+        scope: 'Scope 2',
+        unit: 'Гкал',
+        isHeat: true,
+        ef_heat: 0.235,    // т CO2 / Гкал
+        anomalyThreshold: 800000
+      }
+    };
+
+    // 2. ОТРАСЛЕВЫЕ ПРЕСЕТЫ ДЛЯ ДЕМОНСТРАЦИИ
+    const PRESETS = {
+      steel: {
+        name: 'ПАО «УралСталь-Металлургия»',
+        inn: '6671048920 / 667101001',
+        category: 'I категория (значительное воздействие)',
+        oesFactor: '0.485',
+        prodVol: 450000,
+        prodUnit: 'т проката',
+        sim: { methane: 2500, efficiency: 14, greenCert: 25, price: 1200 },
+        rows: [
+          { id: 1, facility: 'ТЭЦ-ПВС (Паровоздуходувная станция)', resource: 'natural_gas', quantity: 145000, doc: 'Акт Газпром межрегионгаз № 412' },
+          { id: 2, facility: 'Доменно-конвертерный цех № 1', resource: 'coal', quantity: 62000, doc: 'Справка 1С:ERP ОСВ-10 № 88' },
+          { id: 3, facility: 'Автотранспортный цех (БелАЗы)', resource: 'diesel', quantity: 4800, doc: 'Ведомость ГСМ № 12-Т' },
+          { id: 4, facility: 'Обжиговый участок (флюсы)', resource: 'limestone', quantity: 38000, doc: 'Мат. баланс МБ-4 № 19' },
+          { id: 5, facility: 'Электросталеплавильный цех (ЭСПЦ)', resource: 'electricity', quantity: 310000, doc: 'АСКУЭ Сводный акт № 12' },
+          { id: 6, facility: 'Реестр атрибутов генерации (ГЭС)', resource: 'green_cert', quantity: 45000, doc: 'Сертификат ВИЭ № RU-0942' }
+        ]
+      },
+      coal: {
+        name: 'АО «КузбассУголь-Шахта Распадская-2»',
+        inn: '4214019384 / 421401001',
+        category: 'I категория (значительное воздействие)',
+        oesFactor: '0.295',
+        prodVol: 2800000,
+        prodUnit: 'т угля',
+        sim: { methane: 10000, efficiency: 10, greenCert: 15, price: 1150 },
+        rows: [
+          { id: 101, facility: 'Котельная промплощадки', resource: 'coal', quantity: 28500, doc: 'Складской ордер М-11 № 304' },
+          { id: 102, facility: 'Карьерная техника и погрузчики', resource: 'diesel', quantity: 11200, doc: 'Ведомость ГСМ № 44' },
+          { id: 103, facility: 'Главные вентиляторные и подъёмные установки', resource: 'electricity', quantity: 185000, doc: 'Счет-фактура Кузбассэнерго № 91' }
+        ]
+      },
+      cement: {
+        name: 'ООО «ЦентрЦемент-Воскресенск»',
+        inn: '5005062190 / 500501001',
+        category: 'I категория (значительное воздействие)',
+        oesFactor: '0.342',
+        prodVol: 1100000,
+        prodUnit: 'т цемента',
+        sim: { methane: 0, efficiency: 18, greenCert: 40, price: 1100 },
+        rows: [
+          { id: 201, facility: 'Вращающиеся печи обжига клинкера № 1–2', resource: 'natural_gas', quantity: 118000, doc: 'Акт учета газа № 77-Г' },
+          { id: 202, facility: 'Декарбонизация сырьевой муки (клинкер)', resource: 'limestone', quantity: 890000, doc: 'Лабораторный журнал ОТК № 5' },
+          { id: 203, facility: 'Цементные мельницы и упаковка', resource: 'electricity', quantity: 124000, doc: 'Акт Мосэнергосбыт № 12-Э' },
+          { id: 204, facility: 'Административно-бытовой корпус', resource: 'heat', quantity: 18500, doc: 'Акт теплоснабжения № 31' }
+        ]
+      }
+    };
+
+    // Глобальное состояние приложения
+    let appState = {
+      org: {
+        name: '',
+        inn: '',
+        category: '',
+        oesFactor: 0.485,
+        oesName: 'ОЭС Урала',
+        prodVol: 450000,
+        prodUnit: 'т проката'
+      },
+      rows: [],
+      nextId: 500
+    };
+
+    // 3. РАСЧЕТ ОДНОЙ СТРОКИ ПО ПРИКАЗУ МИНПРИРОДЫ № 371
+    function calculateRow(row) {
+      const spec = RESOURCE_CATALOG[row.resource];
+      const qty = Math.max(0, parseFloat(row.quantity) || 0);
+      const oesEF = parseFloat(appState.org.oesFactor) || 0.485;
+
+      let fc_tj = 0;
+      let co2_t = 0;
+      let ch4_t = 0;
+      let n2o_t = 0;
+      let total_co2eq = 0;
+
+      if (spec.isProcess) {
+        // Материальный баланс (обжиг карбонатов)
+        co2_t = qty * spec.stoich_co2;
+        total_co2eq = co2_t * GWP.CO2;
+      } else if (spec.isElectricity) {
+        // Scope 2: Электроэнергия по региональному коэффициенту ОЭС
+        co2_t = qty * oesEF;
+        total_co2eq = co2_t * GWP.CO2;
+      } else if (spec.isGreenCert) {
+        // Вычет зеленых сертификатов по региональному коэффициенту ОЭС
+        co2_t = -1 * qty * oesEF;
+        total_co2eq = co2_t * GWP.CO2;
+      } else if (spec.isHeat) {
+        // Scope 2: Теплоэнергия
+        co2_t = qty * spec.ef_heat;
+        total_co2eq = co2_t * GWP.CO2;
+      } else {
+        // Scope 1: Стационарное и передвижное сжигание топлива (Приказ № 371)
+        fc_tj = qty * spec.ncv;
+        co2_t = fc_tj * spec.ef_co2 * spec.of;
+        ch4_t = fc_tj * spec.ef_ch4 * 0.001; // перевод кг в тонны
+        n2o_t = fc_tj * spec.ef_n2o * 0.001; // перевод кг в тонны
+        total_co2eq = (co2_t * GWP.CO2) + (ch4_t * GWP.CH4) + (n2o_t * GWP.N2O);
+      }
+
+      const isAnomaly = qty > spec.anomalyThreshold;
+
+      return {
+        spec,
+        qty,
+        fc_tj,
+        co2_t,
+        ch4_t,
+        n2o_t,
+        total_co2eq,
+        isAnomaly
+      };
+    }
+
+    // 4. ПЕРЕСЧЕТ ВСЕЙ МОДЕЛИ И ОБНОВЛЕНИЕ ИНТЕРФЕЙСА
+    function recalculateAll() {
+      let scope1Total = 0;
+      let scope2Gross = 0;
+      let greenCertDeduction = 0;
+      let totalCO2Mass = 0;
+      let totalCH4Mass = 0;
+      let totalN2OMass = 0;
+
+      const calculatedRows = appState.rows.map(r => {
+        const calc = calculateRow(r);
+        if (calc.spec.scope.startsWith('Scope 1')) {
+          scope1Total += calc.total_co2eq;
+        } else if (calc.spec.isGreenCert) {
+          greenCertDeduction += Math.abs(calc.total_co2eq);
+        } else {
+          scope2Gross += calc.total_co2eq;
+        }
+        totalCO2Mass += calc.co2_t;
+        totalCH4Mass += calc.ch4_t;
+        totalN2OMass += calc.n2o_t;
+        return { ...r, calc };
+      });
+
+      // Итоговый Scope 2 не может быть меньше 0
+      const scope2Net = Math.max(0, scope2Gross - greenCertDeduction);
+      const grandTotal = scope1Total + scope2Net;
+
+      // Обновление шапки и статуса ФЗ-296
+      document.getElementById('header-total-emissions').textContent = `${formatNum(grandTotal, 0)} т CO₂-экв.`;
+      const exceedsThreshold = grandTotal >= 50000;
+
+      document.getElementById('header-fz296-badge').innerHTML = exceedsThreshold
+        ? `<span class="px-2.5 py-1 rounded-lg bg-agedCopper/20 text-agedCopperDark font-semibold text-xs border border-agedCopper/40">⚠️ Обязательная отчетность ФЗ-296 (>50 тыс. т)</span>`
+        : `<span class="px-2.5 py-1 rounded-lg bg-forestMoss/15 text-forestMoss font-semibold text-xs border border-forestMoss/30">✓ Добровольный контур (<50 тыс. т)</span>`;
+
+      document.getElementById('fz296-status-banner').className = `mt-6 p-4 rounded-2xl border flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
+        exceedsThreshold ? 'bg-agedCopper/10 border-agedCopper/40' : 'bg-forestMoss/10 border-forestMoss/30'
+      }`;
+      document.getElementById('fz296-status-banner').innerHTML = `
+        <div>
+          <div class="text-xs font-mono uppercase font-bold ${exceedsThreshold ? 'text-agedCopperDark' : 'text-forestMoss'}">
+            ${exceedsThreshold ? 'Статус: Регулируемая организация по ФЗ-296' : 'Статус: Ниже порога обязательного регулирования (50 000 т CO₂-экв.)'}
+          </div>
+          <p class="text-xs sm:text-sm text-smokeBlue/85 mt-1">
+            ${exceedsThreshold 
+              ? `Совокупные выбросы (${formatNum(grandTotal, 0)} т) превышают порог 50 тыс. т. Предприятие обязано ежегодно сдавать отчет в Государственный реестр выбросов ПГ.` 
+              : `Текущий объем выбросов (${formatNum(grandTotal, 0)} т) позволяет выпускать углеродные единицы в рамках добровольных климатических проектов.`}
+          </p>
+        </div>
+        <div class="font-mono text-right shrink-0">
+          <div class="text-[11px] text-smokeBlue/65">Порог ФЗ-296:</div>
+          <div class="text-sm font-bold text-smokeBlue">50 000 т CO₂-экв.</div>
+        </div>
+      `;
+
+      // Обновление итогов во вкладке 2
+      document.getElementById('table-total-co2').textContent = formatNum(grandTotal, 2);
+      document.getElementById('summary-scope1').textContent = `${formatNum(scope1Total, 0)} т CO₂-экв.`;
+      document.getElementById('summary-scope2').textContent = `${formatNum(scope2Net, 0)} т CO₂-экв.`;
+
+      // Расчет симулятора (Вкладка 3)
+      const methaneThousandM3 = parseFloat(document.getElementById('slider-methane').value) || 0;
+      const efficiencyPct = parseFloat(document.getElementById('slider-efficiency').value) || 0;
+      const greenCertPct = parseFloat(document.getElementById('slider-green-cert').value) || 0;
+      const uePrice = parseFloat(document.getElementById('slider-ue-price').value) || 1150;
+
+      document.getElementById('val-methane').textContent = `${formatNum(methaneThousandM3, 0)} тыс. м³/год`;
+      document.getElementById('val-efficiency').textContent = `${efficiencyPct} %`;
+      document.getElementById('val-green-cert').textContent = `${greenCertPct} % от э/э`;
+      document.getElementById('val-ue-price').textContent = `${formatNum(uePrice, 0)} ₽ / УЕ`;
+
+      // Эффект метана: 1 тыс. м³ CH4 = 0.717 т CH4. При сжигании (КПД 98%): 0.717 * (28*0.98 - 2.75*0.98) = 17.74 т CO2-экв. на 1 тыс. м³
+      const ueFromMethane = methaneThousandM3 * 17.742;
+      const ueFromEfficiency = scope1Total * (efficiencyPct / 100);
+      const certReduction = scope2Net * (greenCertPct / 100);
+
+      document.getElementById('eff-methane').textContent = `+${formatNum(ueFromMethane, 0)} УЕ`;
+      document.getElementById('eff-efficiency').textContent = `+${formatNum(ueFromEfficiency, 0)} УЕ`;
+      document.getElementById('eff-green-cert').textContent = `-${formatNum(certReduction, 0)} т CO₂-экв.`;
+
+      const totalUE = Math.round(ueFromMethane + ueFromEfficiency);
+      const grossRevenueRub = totalUE * uePrice;
+      const successFeeRub = grossRevenueRub * 0.15;
+      const clientNetRub = grossRevenueRub - successFeeRub;
+
+      const postDecarbFootprint = Math.max(0, grandTotal - ueFromEfficiency - certReduction);
+      const prodVol = Math.max(1, parseFloat(appState.org.prodVol) || 1);
+      const intensity = grandTotal / prodVol;
+      const riskCostRub = grandTotal * 1000; // 1000 руб за тонну при квотировании
+
+      document.getElementById('kpi-base-footprint').textContent = `${formatNum(grandTotal, 0)} т`;
+      document.getElementById('kpi-new-footprint').textContent = `${formatNum(postDecarbFootprint, 0)} т CO₂-экв.`;
+      document.getElementById('kpi-intensity').textContent = intensity.toFixed(3);
+      document.getElementById('kpi-intensity-unit').textContent = `т CO₂-экв. на 1 ${appState.org.prodUnit}`;
+      document.getElementById('kpi-risk-cost').textContent = `${(riskCostRub / 1e6).toFixed(1)} млн ₽`;
+
+      document.getElementById('sim-total-ue').textContent = `${formatNum(totalUE, 0)} УЕ/год`;
+      document.getElementById('sim-gross-revenue').textContent = `${(grossRevenueRub / 1e6).toFixed(2)} млн ₽`;
+      document.getElementById('sim-client-net').textContent = `${(clientNetRub / 1e6).toFixed(2)} млн ₽/год`;
+      document.getElementById('sim-success-fee').textContent = `${(successFeeRub / 1e6).toFixed(2)} млн ₽/год`;
+
+      renderChartSVG(scope1Total, scope2Net, postDecarbFootprint, grandTotal);
+      renderReportTable(calculatedRows, scope1Total, scope2Net, grandTotal, totalCO2Mass, totalCH4Mass, totalN2OMass);
+    }
+
+    // 5. РЕНДЕР ТАБЛИЦЫ ПЕРВИЧНЫХ ДАННЫХ (ВКЛАДКА 2)
+    function renderDataGrid() {
+      const tbody = document.getElementById('emission-table-body');
+      tbody.innerHTML = '';
+
+      appState.rows.forEach(row => {
+        const calc = calculateRow(row);
+        const optionsHtml = Object.entries(RESOURCE_CATALOG).map(([key, item]) => 
+          `<option value="${key}" ${row.resource === key ? 'selected' : ''}>${item.name}</option>`
+        ).join('');
+
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-gasVapor/30 transition';
+        tr.innerHTML = `
+          <td class="py-3 px-3">
+            <span class="px-2 py-0.5 rounded text-[11px] font-mono font-semibold ${
+              calc.spec.scope.startsWith('Scope 1') 
+                ? 'bg-smokeBlue/15 text-smokeBlue' 
+                : 'bg-forestMoss/15 text-forestMoss'
+            }">${calc.spec.scope}</span>
+          </td>
+          <td class="py-3 px-3">
+            <input type="text" value="${escapeHtml(row.facility)}" onchange="updateRowField(${row.id}, 'facility', this.value)"
+              class="w-full px-2.5 py-1.5 rounded-lg bg-parchment border border-smokeBlue/20 text-xs sm:text-sm font-medium focus:outline-none focus:border-agedCopper" />
+          </td>
+          <td class="py-3 px-3">
+            <select onchange="updateRowField(${row.id}, 'resource', this.value)"
+              class="w-full px-2.5 py-1.5 rounded-lg bg-parchment border border-smokeBlue/20 text-xs sm:text-sm focus:outline-none focus:border-agedCopper">
+              ${optionsHtml}
+            </select>
+          </td>
+          <td class="py-3 px-3 text-right">
+            <input type="number" min="0" step="any" value="${row.quantity}" oninput="updateRowField(${row.id}, 'quantity', this.value)"
+              class="w-28 px-2.5 py-1.5 rounded-lg bg-parchment border border-smokeBlue/25 font-mono text-right text-xs sm:text-sm font-semibold focus:outline-none focus:border-agedCopper" />
+          </td>
+          <td class="py-3 px-2 font-mono text-xs text-smokeBlue/75">${calc.spec.unit}</td>
+          <td class="py-3 px-3">
+            <div class="flex flex-col gap-1">
+              <input type="text" value="${escapeHtml(row.doc)}" placeholder="№ акта / счета" onchange="updateRowField(${row.id}, 'doc', this.value)"
+                class="w-full px-2 py-1 rounded bg-white/60 border border-smokeBlue/15 text-[11px] font-mono text-smokeBlue/80" />
+              ${calc.isAnomaly 
+                ? `<span class="text-[10px] font-mono text-agedCopperDark font-semibold">⚠️ Sanity Check: высокий объем</span>` 
+                : `<span class="text-[10px] font-mono text-forestMoss">✓ Валидировано (Приказ № 371)</span>`
+              }
+            </div>
+          </td>
+          <td class="py-3 px-3 text-right font-mono font-bold text-smokeBlue">
+            ${formatNum(calc.total_co2eq, 2)}
+          </td>
+          <td class="py-3 px-3 text-center">
+            <div class="flex items-center justify-center gap-1.5">
+              <button onclick="openRowAudit(${row.id})" title="Посмотреть формулу и коэффициенты" class="p-1.5 rounded-lg bg-smokeBlue/10 hover:bg-smokeBlue/20 text-smokeBlue text-xs font-mono">
+                ƒx
+              </button>
+              <button onclick="deleteRow(${row.id})" title="Удалить строку" class="p-1.5 rounded-lg hover:bg-red-100 text-red-700 text-xs">
+                ✕
+              </button>
+            </div>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      recalculateAll();
+    }
+
+    function updateRowField(id, field, value) {
+      const row = appState.rows.find(r => r.id === id);
+      if (!row) return;
+      row[field] = field === 'quantity' ? (parseFloat(value) || 0) : value;
+      if (field === 'resource') {
+        renderDataGrid();
+      } else {
+        // Обновляем значение выбросов в текущей строке без потери фокуса инпута
+        renderDataGridKeepFocus(id, field);
+      }
+    }
+
+    function renderDataGridKeepFocus(activeId, activeField) {
+      // Пересчитываем все цифры и обновляем ячейки итогов без перерисовки активного инпута
+      const tbody = document.getElementById('emission-table-body');
+      const trs = tbody.querySelectorAll('tr');
+      appState.rows.forEach((row, idx) => {
+        const calc = calculateRow(row);
+        if (trs[idx]) {
+          trs[idx].children[6].textContent = formatNum(calc.total_co2eq, 2);
+          const badgeContainer = trs[idx].children[5].querySelector('span');
+          if (badgeContainer) {
+            badgeContainer.className = calc.isAnomaly 
+              ? 'text-[10px] font-mono text-agedCopperDark font-semibold' 
+              : 'text-[10px] font-mono text-forestMoss';
+            badgeContainer.textContent = calc.isAnomaly 
+              ? '⚠️ Sanity Check: высокий объем' 
+              : '✓ Валидировано (Приказ № 371)';
+          }
+        }
+      });
+      recalculateAll();
+    }
+
+    function addEmissionRow() {
+      appState.rows.push({
+        id: appState.nextId++,
+        facility: 'Новый производственный участок',
+        resource: 'natural_gas',
+        quantity: 5000,
+        doc: 'Справка учета № 1'
+      });
+      renderDataGrid();
+      showToast('Добавлен новый источник выбросов (Scope 1)', 'info');
+    }
+
+    function deleteRow(id) {
+      if (appState.rows.length <= 1) {
+        showToast('В матрице должен оставаться минимум один источник выбросов', 'warn');
+        return;
+      }
+      appState.rows = appState.rows.filter(r => r.id !== id);
+      renderDataGrid();
+    }
+
+    // 6. РЕНДЕР SVG-ДИАГРАММЫ В ВКЛАДКЕ 3
+    function renderChartSVG(scope1, scope2, postDecarb, grandTotal) {
+      const container = document.getElementById('svg-chart-container');
+      const total = Math.max(1, scope1 + scope2);
+      const s1Pct = ((scope1 / total) * 100).toFixed(1);
+      const s2Pct = ((scope2 / total) * 100).toFixed(1);
+      const postPct = Math.min(100, (postDecarb / total) * 100).toFixed(1);
+
+      container.innerHTML = `
+        <div class="space-y-4">
+          <!-- Полоса структуры Scope 1 vs Scope 2 -->
+          <div>
+            <div class="flex justify-between text-xs font-mono mb-1">
+              <span class="text-smokeBlue font-semibold">Scope 1: ${s1Pct}% (${formatNum(scope1, 0)} т)</span>
+              <span class="text-forestMoss font-semibold">Scope 2: ${s2Pct}% (${formatNum(scope2, 0)} т)</span>
+            </div>
+            <div class="w-full h-5 rounded-full bg-gasVapor overflow-hidden flex border border-smokeBlue/20">
+              <div style="width: ${s1Pct}%" class="bg-smokeBlue h-full transition-all duration-500"></div>
+              <div style="width: ${s2Pct}%" class="bg-forestMoss h-full transition-all duration-500"></div>
+            </div>
+          </div>
+
+          <!-- Сравнение До и После внедрения климатического проекта -->
+          <div class="pt-3 border-t border-smokeBlue/15">
+            <div class="text-xs font-semibold text-smokeBlue mb-2">Сравнение следа: Базовая линия vs Проект</div>
+            <div class="space-y-2 text-xs font-mono">
+              <div>
+                <div class="flex justify-between mb-1">
+                  <span>Базовый сценарий (Без проекта)</span>
+                  <span class="font-bold">${formatNum(grandTotal, 0)} т</span>
+                </div>
+                <div class="w-full h-3.5 rounded bg-smokeBlue/15 overflow-hidden">
+                  <div class="w-full h-full bg-smokeBlue/80"></div>
+                </div>
+              </div>
+              <div>
+                <div class="flex justify-between mb-1">
+                  <span class="text-forestMoss font-semibold">Проектный сценарий (С учетом мер)</span>
+                  <span class="font-bold text-forestMoss">${formatNum(postDecarb, 0)} т</span>
+                </div>
+                <div class="w-full h-3.5 rounded bg-forestMoss/15 overflow-hidden">
+                  <div style="width: ${postPct}%" class="h-full bg-forestMoss transition-all duration-500"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // 7. РЕНДЕР ПЕЧАТНОЙ ТАБЛИЦЫ ОТЧЕТА ФЗ-296 (ВКЛАДКА 4)
+    function renderReportTable(calculatedRows, scope1Total, scope2Net, grandTotal, totalCO2, totalCH4, totalN2O) {
+      document.getElementById('rep-org-name').textContent = appState.org.name;
+      document.getElementById('rep-org-inn').textContent = `${appState.org.inn} • ${appState.org.category}`;
+      document.getElementById('rep-org-oes').textContent = `${appState.org.oesName} (EF = ${appState.org.oesFactor})`;
+
+      const tbody = document.getElementById('report-table-body');
+      tbody.innerHTML = calculatedRows.map(({ facility, calc }) => `
+        <tr class="hover:bg-gasVapor/20">
+          <td class="py-2.5 px-3 font-sans">
+            <div class="font-medium text-smokeBlue">${escapeHtml(facility)}</div>
+            <div class="text-[11px] text-smokeBlue/65">${calc.spec.name} (${formatNum(calc.qty, 1)} ${calc.spec.unit})</div>
+          </td>
+          <td class="py-2.5 px-3 text-xs">${calc.spec.scope}</td>
+          <td class="py-2.5 px-3 text-right">${formatNum(calc.co2_t, 2)}</td>
+          <td class="py-2.5 px-3 text-right">${formatNum(calc.ch4_t, 4)}</td>
+          <td class="py-2.5 px-3 text-right">${formatNum(calc.n2o_t, 4)}</td>
+          <td class="py-2.5 px-3 text-right font-bold text-smokeBlue">${formatNum(calc.total_co2eq, 2)}</td>
+        </tr>
+      `).join('') + `
+        <tr class="bg-gasVapor/60 font-bold text-smokeBlue border-t-2 border-smokeBlue/30">
+          <td colspan="2" class="py-3 px-3 font-sans">ИТОГО ПО ПРЕДПРИЯТИЮ (с учетом коррекции Scope 2 ≥ 0):</td>
+          <td class="py-3 px-3 text-right">${formatNum(totalCO2, 2)}</td>
+          <td class="py-3 px-3 text-right">${formatNum(totalCH4, 4)}</td>
+          <td class="py-3 px-3 text-right">${formatNum(totalN2O, 4)}</td>
+          <td class="py-3 px-3 text-right text-forestMoss text-base">${formatNum(grandTotal, 2)}</td>
+        </tr>
+      `;
+    }
+
+    // 8. МОДАЛЬНОЕ ОКНО AUDIT TRAIL И ФОРМУЛ ПРИКАЗА № 371
+    function openRowAudit(rowId) {
+      const row = appState.rows.find(r => r.id === rowId);
+      if (!row) return;
+      const calc = calculateRow(row);
+      const modal = document.getElementById('formula-modal');
+      document.getElementById('modal-title').textContent = `Аудиторский след (Audit Trail): ${row.facility}`;
+
+      let stepsHtml = '';
+      if (calc.spec.isProcess) {
+        stepsHtml = `
+          <div class="p-4 rounded-xl vapor-card font-mono text-xs space-y-2">
+            <div class="font-bold text-smokeBlue">Методика: Материальный баланс декарбонизации (Приказ МПР № 371)</div>
+            <div>1. Масса карбонатного сырья (M): <strong>${formatNum(calc.qty, 2)} т</strong></div>
+            <div>2. Стехиометрический коэффициент (44/100): <strong>0.44 т CO₂ / т CaCO₃</strong></div>
+            <div>3. Масса выбросов CO₂ = ${formatNum(calc.qty, 2)} × 0.44 = <strong>${formatNum(calc.co2_t, 3)} т CO₂-экв.</strong></div>
+          </div>
+        `;
+      } else if (calc.spec.isElectricity || calc.spec.isGreenCert) {
+        stepsHtml = `
+          <div class="p-4 rounded-xl vapor-card font-mono text-xs space-y-2">
+            <div class="font-bold text-smokeBlue">Методика: Косвенные энергетические выбросы Scope 2 (Региональный метод)</div>
+            <div>1. Объем электроэнергии: <strong>${formatNum(calc.qty, 2)} МВт·ч</strong></div>
+            <div>2. Региональный коэффициент (${appState.org.oesName}): <strong>${appState.org.oesFactor} т CO₂ / МВт·ч</strong></div>
+            <div>3. Итоговый вклад в Scope 2 = <strong>${formatNum(calc.total_co2eq, 3)} т CO₂-экв.</strong></div>
+          </div>
+        `;
+      } else if (calc.spec.isHeat) {
+        stepsHtml = `
+          <div class="p-4 rounded-xl vapor-card font-mono text-xs space-y-2">
+            <div class="font-bold text-smokeBlue">Методика: Закупленная тепловая энергия (Scope 2)</div>
+            <div>1. Объем тепловой энергии: <strong>${formatNum(calc.qty, 2)} Гкал</strong></div>
+            <div>2. Коэффициент выбросов: <strong>${calc.spec.ef_heat} т CO₂ / Гкал</strong></div>
+            <div>3. Итоговый вклад = <strong>${formatNum(calc.total_co2eq, 3)} т CO₂-экв.</strong></div>
+          </div>
+        `;
+      } else {
+        stepsHtml = `
+          <div class="p-4 rounded-xl vapor-card font-mono text-xs space-y-2">
+            <div class="font-bold text-smokeBlue">Методика: Стационарное/передвижное сжигание топлива (Приказ МПР № 371)</div>
+            <div><strong>Шаг 1. Энергетический эквивалент (FC):</strong> ${formatNum(calc.qty, 2)} ${calc.spec.unit} × ${calc.spec.ncv} ТДж/${calc.spec.unit} = <strong>${calc.fc_tj.toFixed(4)} ТДж</strong></div>
+            <div><strong>Шаг 2. Выбросы CO₂:</strong> ${calc.fc_tj.toFixed(4)} ТДж × ${calc.spec.ef_co2} т/ТДж × ${calc.spec.of} (OF) = <strong>${calc.co2_t.toFixed(3)} т CO₂</strong></div>
+            <div><strong>Шаг 3. Выбросы CH₄:</strong> ${calc.fc_tj.toFixed(4)} ТДж × ${calc.spec.ef_ch4} кг/ТДж × 10⁻³ = <strong>${calc.ch4_t.toFixed(5)} т CH₄</strong> (× GWP 28 = ${(calc.ch4_t * 28).toFixed(3)} т CO₂-экв.)</div>
+            <div><strong>Шаг 4. Выбросы N₂O:</strong> ${calc.fc_tj.toFixed(4)} ТДж × ${calc.spec.ef_n2o} кг/ТДж × 10⁻³ = <strong>${calc.n2o_t.toFixed(5)} т N₂O</strong> (× GWP 265 = ${(calc.n2o_t * 265).toFixed(3)} т CO₂-экв.)</div>
+            <div class="pt-2 border-t border-smokeBlue/20 text-sm font-bold text-forestMoss">ИТОГО: ${formatNum(calc.total_co2eq, 3)} т CO₂-экв.</div>
+          </div>
+        `;
+      }
+
+      document.getElementById('modal-body').innerHTML = `
+        <p>Первичный документ: <strong class="font-mono">${escapeHtml(row.doc)}</strong></p>
+        ${stepsHtml}
+        <p class="text-xs text-smokeBlue/70">Снимок коэффициентов зафиксирован в журнале аудита. При изменении нормативной базы Минприроды исторические отчеты остаются неизменными.</p>
+      `;
+      modal.classList.remove('hidden');
+    }
+
+    function openFormulaDrawer() {
+      const modal = document.getElementById('formula-modal');
+      document.getElementById('modal-title').textContent = 'Математическое ядро CarbonVeritas (Приказ МПР № 371)';
+      document.getElementById('modal-body').innerHTML = `
+        <div class="p-4 rounded-xl vapor-card space-y-2 text-xs font-mono">
+          <div class="font-bold text-smokeBlue text-sm font-sans">1. Сжигание топлива (Scope 1):</div>
+          <div>FC = M × NCV (перевод расхода топлива в ТДж)</div>
+          <div>E_CO₂ = FC × EF_CO₂ × OF</div>
+          <div>E_CH₄ = FC × EF_CH₄ × 10⁻³  |  E_N₂O = FC × EF_N₂O × 10⁻³</div>
+          <div>E_итог = E_CO₂ × 1 + E_CH₄ × 28 + E_N₂O × 265</div>
+        </div>
+        <div class="p-4 rounded-xl vapor-card space-y-2 text-xs font-mono">
+          <div class="font-bold text-smokeBlue text-sm font-sans">2. Косвенные энергетические выбросы (Scope 2):</div>
+          <div>E_Scope2 = max(0, (W_эл - W_ВИЭ) × EF_ОЭС) + Q_тепло × 0.235</div>
+        </div>
+        <div class="p-4 rounded-xl bg-forestMoss/10 border border-forestMoss/30 space-y-1 text-xs">
+          <div class="font-bold text-forestMoss text-sm">3. Монетизация утилизации метана (GWP = 28):</div>
+          <p>При улавливании и сжигании 1 000 м³ шахтного метана (0.717 т CH₄) вместо выброса 20.076 т CO₂-экв. образуется 1.97 т CO₂. Чистое сокращение выбросов составляет <strong>17.74 углеродных единиц (УЕ)</strong> с каждой 1 000 м³ газа.</p>
+        </div>
+      `;
+      modal.classList.remove('hidden');
+    }
+
+    function closeFormulaDrawer() {
+      document.getElementById('formula-modal').classList.add('hidden');
+    }
+
+    // 9. ЭКСПОРТ ОТЧЕТА В CSV (С UTF-8 BOM ДЛЯ EXCEL)
+    function exportCSV() {
+      const headers = ['Организация', 'ИНН', 'Охват', 'Цех / Источник', 'Ресурс', 'Расход', 'Ед.изм.', 'Документ', 'CO2 (т)', 'CH4 (т)', 'N2O (т)', 'Итого (т CO2-экв.)'];
+      const lines = [headers.join(';')];
+
+      appState.rows.forEach(row => {
+        const c = calculateRow(row);
+        lines.push([
+          `"${appState.org.name}"`,
+          `"${appState.org.inn}"`,
+          `"${c.spec.scope}"`,
+          `"${row.facility}"`,
+          `"${c.spec.name}"`,
+          c.qty.toString().replace('.', ','),
+          `"${c.spec.unit}"`,
+          `"${row.doc}"`,
+          c.co2_t.toFixed(3).replace('.', ','),
+          c.ch4_t.toFixed(5).replace('.', ','),
+          c.n2o_t.toFixed(5).replace('.', ','),
+          c.total_co2eq.toFixed(3).replace('.', ',')
+        ].join(';'));
+      });
+
+      const csvContent = '\uFEFF' + lines.join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.setAttribute('href', url);
+      link.setAttribute('download', `Отчет_ФЗ296_CarbonVeritas_2026.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+
+      showToast('Файл отчета ФЗ-296 успешно сформирован и скачан!', 'success');
+    }
+
+    // 10. УПРАВЛЕНИЕ ВКЛАДКАМИ, ПРЕСЕТАМИ И УВЕДОМЛЕНИЯМИ
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+      document.getElementById(tabId).classList.remove('hidden');
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('bg-smokeBlue', 'text-parchment', 'shadow-sm');
+        btn.classList.add('bg-white/60', 'text-smokeBlue', 'border', 'border-smokeBlue/20');
+        const badge = btn.querySelector('span:first-child');
+        if (badge) {
+          badge.className = 'w-5 h-5 rounded-full bg-smokeBlue/15 text-smokeBlue font-mono text-xs flex items-center justify-center font-bold';
+        }
+      });
+
+      const activeBtn = document.getElementById(`btn-${tabId}`);
+      activeBtn.classList.remove('bg-white/60', 'text-smokeBlue', 'border', 'border-smokeBlue/20');
+      activeBtn.classList.add('bg-smokeBlue', 'text-parchment', 'shadow-sm');
+      const activeBadge = activeBtn.querySelector('span:first-child');
+      if (activeBadge) {
+        activeBadge.className = 'w-5 h-5 rounded-full bg-agedCopper text-parchment font-mono text-xs flex items-center justify-center font-bold';
+      }
+    }
+
+    function loadPreset(presetKey) {
+      const p = PRESETS[presetKey];
+      if (!p) return;
+
+      document.getElementById('org-name').value = p.name;
+      document.getElementById('org-inn').value = p.inn;
+      document.getElementById('org-category').value = p.category;
+      document.getElementById('org-oes').value = p.oesFactor;
+      document.getElementById('org-prod-vol').value = p.prodVol;
+      document.getElementById('org-prod-unit').value = p.prodUnit;
+
+      document.getElementById('slider-methane').value = p.sim.methane;
+      document.getElementById('slider-efficiency').value = p.sim.efficiency;
+      document.getElementById('slider-green-cert').value = p.sim.greenCert;
+      document.getElementById('slider-ue-price').value = p.sim.price;
+
+      appState.rows = JSON.parse(JSON.stringify(p.rows));
+      syncOrgState(false);
+      renderDataGrid();
+      showToast(`Загружен профиль предприятия: ${p.name}`, 'info');
+    }
+
+    function syncOrgState(triggerRecalc = true) {
+      const oesSelect = document.getElementById('org-oes');
+      const selectedOption = oesSelect.options[oesSelect.selectedIndex];
+
+      appState.org = {
+        name: document.getElementById('org-name').value,
+        inn: document.getElementById('org-inn').value,
+        category: document.getElementById('org-category').value,
+        oesFactor: parseFloat(oesSelect.value) || 0.485,
+        oesName: selectedOption ? selectedOption.getAttribute('data-name') : 'ОЭС Урала',
+        prodVol: parseFloat(document.getElementById('org-prod-vol').value) || 1,
+        prodUnit: document.getElementById('org-prod-unit').value || 'т'
+      };
+
+      if (triggerRecalc) {
+        renderDataGrid();
+      }
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const bgClass = type === 'success' ? 'bg-forestMoss text-parchment' : type === 'warn' ? 'bg-agedCopperDark text-parchment' : 'bg-smokeBlue text-parchment';
+      toast.className = `${bgClass} px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-medium border border-white/15 transition-all duration-300`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    function formatNum(num, decimals = 0) {
+      return Number(num || 0).toLocaleString('ru-RU', {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    // Инициализация при загрузке окна
+    window.onload = function() {
+      switchTab('tab-profile');
+      loadPreset('steel');
+    };
+  </script>
+</body>
+</html>
